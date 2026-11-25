@@ -49,6 +49,9 @@ it('separates the desktop description and keeps care and included details beside
   const description = screen.getByRole('region', { name: 'Product description' });
   expect(description).toHaveClass('hidden', 'lg:block');
   expect(within(description).getByText(product.description)).toBeInTheDocument();
+  const mobileDescription = screen.getByText('About this plant').closest('details');
+  expect(mobileDescription).toHaveClass('lg:hidden');
+  expect(within(mobileDescription!).getByText(product.description)).toBeInTheDocument();
   const tabs = screen.getByRole('tablist', { name: 'Product information' });
   expect(within(tabs).queryByRole('tab', { name: 'Description' })).not.toBeInTheDocument();
   const care = within(tabs).getByRole('tab', { name: 'Care Guide' });

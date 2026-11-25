@@ -2,6 +2,16 @@ import { canonicalUrl } from './seoUrls.js';
 
 export const collectionFilters = new Set(['main_category', 'category', 'space', 'size', 'color', 'search', 'ordering', 'care_level', 'pet_friendly', 'air_purifying', 'min_price', 'max_price', 'is_new_arrival', 'is_best_seller', 'is_best_deal', 'is_trending']);
 
+export const roomCollections: Record<string, { heading: string; intro: string; description: string }> = {
+  'living-room': { heading: 'Indoor Plants for the Living Room', intro: 'Bring colour and texture to living-room shelves, side tables and bright corners. Choose a compact plant for the available light, and match watering to its individual care guide.', description: 'Shop indoor plants for your living room, from colourful foliage to compact greenery in self-watering pots, delivered across India.' },
+  bedroom: { heading: 'Indoor Plants for the Bedroom', intro: 'Create a calm bedroom plant display with compact foliage for a bedside table, shelf or suitably lit window. Check each plant’s light and watering needs before choosing its position.', description: 'Discover compact bedroom plants in self-watering pots. Compare foliage, light requirements and care needs, with delivery across India.' },
+  office: { heading: 'Indoor Plants for the Office', intro: 'Find compact indoor plants for desks, workspaces and reception areas. Choose one suited to available daylight and keep it away from direct air-conditioning drafts.', description: 'Shop indoor plants for office desks, workspaces and corporate gifts, with self-watering planters and delivery across India.' },
+};
+
+export function roomCollection(slug: string) {
+  return Object.prototype.hasOwnProperty.call(roomCollections, slug) ? roomCollections[slug] : undefined;
+}
+
 const introductions: Record<string, string> = {
   'exotic-beauties': 'Explore unusual foliage and distinctive plant forms in Rastlina’s Exotic Plants collection. Compare the individual light and watering needs before choosing a plant for your space.',
   aglaonema: 'Compare the colours and leaf patterns in Rastlina’s Aglaonema collection. Check each listing for its named variety, size and care guidance.',
@@ -23,11 +33,17 @@ export function collectionSeo(path: string, heading: string, empty = false) {
   const alias = url.pathname.match(/^\/shop\/([^/]+)\/?$/)?.[1];
   if (alias && !url.searchParams.get('category')) url.searchParams.set('category', decodeURIComponent(alias));
   for (const key of [...url.searchParams.keys()]) if (!collectionFilters.has(key)) url.searchParams.delete(key);
-  const intro = introductions[url.searchParams.get('category') || ''];
-  const description = `Browse ${heading.toLowerCase()} at Rastlina. Shop ready-to-gift plants with a self-watering pot and soil mix, delivered across India.`;
+  const params = url.searchParams;
+  const room = roomCollection(params.get('space') || '');
+  const isCombo = params.get('main_category') === 'combos-bundles' && !params.get('category');
+  const facets = ['category', 'space', 'main_category', 'is_new_arrival', 'is_best_seller', 'is_best_deal', 'is_trending'].filter(key => Boolean(params.get(key)) && !(key === 'main_category' && params.get(key) === 'plants'));
+  const roomLanding = facets.length === 1 && !!room && !!params.get('space');
+  const intro = roomLanding ? room.intro : isCombo ? 'Explore two-, three- and four-plant combos for birthdays, housewarmings, corporate gifts and your own indoor plant collection. Compare the plants included in each set.' : introductions[params.get('category') || ''];
+  const description = roomLanding ? room.description : isCombo ? 'Shop indoor plant gift combos in sets of 2, 3 or 4, supplied with self-watering pots and soil mix. Delivery across India.' : `Browse ${heading.toLowerCase()} at Rastlina. Shop ready-to-gift plants with a self-watering pot and soil mix, delivered across India.`;
   // Utility/search facets remain usable without creating unlimited search landing pages.
-  const noIndex = empty || ['search', 'space', 'size', 'color', 'min_price', 'max_price', 'care_level', 'pet_friendly', 'air_purifying'].some(key => Boolean(url.searchParams.get(key)));
-  return { title: `${heading} | Buy Indoor Plants Online | Rastlina`, description,
+  const noIndex = empty || facets.length > 1 || (Boolean(params.get('space')) && !roomLanding) || ['search', 'size', 'color', 'min_price', 'max_price', 'care_level', 'pet_friendly', 'air_purifying'].some(key => Boolean(params.get(key)));
+  const title = roomLanding ? `${room.heading} | Rastlina` : isCombo ? 'Indoor Plant Gift Combos: Sets of 2, 3 & 4 | Rastlina' : heading === 'All Products' ? 'Shop Indoor Plants & Plant Combos Online | Rastlina' : `${heading} | Buy Indoor Plants Online | Rastlina`;
+  return { title, description,
     path: canonicalUrl(`${url.pathname}${url.search}`), noIndex,
     intro: intro || `Explore ${heading.toLowerCase()} and compare the current plants, sizes and prices. Read each product’s care guide to choose a suitable position.`,
   };

@@ -6,7 +6,7 @@ import { SlidersHorizontal, X, ChevronDown, Search } from 'lucide-react';
 import { storeService } from '@/services/api';
 import { ProductCard, ApiProduct } from '@/components/products/ProductCard';
 import { Seo } from '@/components/seo/Seo';
-import { collectionSeo } from '@/lib/collectionSeo';
+import { collectionSeo, roomCollection } from '@/lib/collectionSeo';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface ShopCategory {
@@ -221,7 +221,7 @@ const getTitle = () => {
 
   if (urlSpace) {
     return (
-      filterOptions?.spaces.find(s => s.slug === urlSpace)?.name ||
+      roomCollection(urlSpace)?.heading || filterOptions?.spaces.find(s => s.slug === urlSpace)?.name ||
       urlSpace
     );
   }

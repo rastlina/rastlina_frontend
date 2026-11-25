@@ -50,7 +50,7 @@ const Home = () => {
       <WinterSaleWelcome />
       <Seo
         title="Buy Indoor Plants Online in India | Rastlina"
-        description="Shop ready-to-gift indoor plants online at Rastlina. Each set includes a healthy plant, self-watering pot and soil mix, with doorstep delivery across India."
+        description="Buy indoor plants, plant combos and living gifts online at Rastlina. Shop plants in self-watering pots with soil mix and delivery across India."
         schema={[{
           '@context': 'https://schema.org',
           '@type': ['Organization', 'OnlineStore'],

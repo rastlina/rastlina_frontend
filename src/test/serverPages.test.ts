@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import handler from '../../api/page';
 import { productPageHtml } from '../server/pageHtml';
 import type { ApiProductDetail } from '../pages/ProductDetail';
+import { legacyProductSlugs } from '../lib/productRedirects';
 
 const shell = '<!doctype html><html><head><title>Rastlina</title><meta name="robots" content="index, follow"></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>';
 vi.mock('node:fs/promises', async importOriginal => {
@@ -52,6 +53,32 @@ it('returns HTTP 404 and noindex for a nonexistent product', async () => {
   expect(result.code).toBe(404);
   expect(result.headers['X-Robots-Tag']).toContain('noindex');
   expect(result.body).toContain('Shop current plants');
+});
+
+it('permanently redirects the verified historical product URLs before fetching the catalogue', async () => {
+  const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+  for (const [oldSlug, newSlug] of Object.entries(legacyProductSlugs)) {
+    const { result, response } = responseFixture();
+    await handler({ query: { kind: 'product', slug: oldSlug } }, response);
+    expect(result.code).toBe(308);
+    expect(result.headers.Location).toBe(`https://www.rastlina.com/product/${newSlug}`);
+    expect(oldSlug).not.toBe(newSlug);
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('publishes accurate policy references and only existing customer reviews in product markup', () => {
+  const input = { ...product(), review_count: 1, average_rating: 5, reviews: [{
+    id: 1, user_name: 'Example Customer', rating: 5, title: 'Healthy plant', comment: 'Arrived in good condition.',
+    date: '2026-10-25', variant_info: '', is_verified_purchase: true, is_featured: false,
+  }] };
+  const html = productPageHtml(shell, input);
+  expect(html).toContain('"hasShippingService":{"@id":"https://www.rastlina.com/shipping-policy#standard-shipping"}');
+  expect(html).toContain('"hasMerchantReturnPolicy":{"@id":"https://www.rastlina.com/returns-refund-policy#return-policy"}');
+  expect(html).toContain('"ratingValue":5');
+  expect(html).toContain('"reviewBody":"Arrived in good condition."');
+  expect(html).toContain('<h2>Customer reviews</h2>');
+  expect(html).toContain('Arrived in good condition.');
 });
 
 it('returns temporary failure for an API outage rather than removing a valid product from search', async () => {

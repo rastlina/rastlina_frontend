@@ -1,7 +1,11 @@
 type Product = {
   slug: string;
   category_slug?: string;
+  main_category_slug?: string;
+  space_tags?: Array<{ slug?: string }>;
 };
+
+import { roomCollections } from '../src/lib/collectionSeo.js';
 
 type ResponseLike = {
   setHeader(name: string, value: string): void;
@@ -63,8 +67,12 @@ export default async function handler(_: unknown, response: ResponseLike) {
     const categoryEntries = [...new Set(products.map(product => product.category_slug).filter((slug): slug is string => typeof slug === 'string' && /^[a-zA-Z0-9-]+$/.test(slug)))].map(slug =>
       urlEntry(`/shop?category=${encodeURIComponent(slug)}`, 'weekly', '0.7'),
     );
+    const roomEntries = Object.keys(roomCollections).filter(room => products.some(product => product.space_tags?.some(tag => tag.slug === room)))
+      .map(room => urlEntry(`/shop?space=${encodeURIComponent(room)}`, 'weekly', '0.7'));
+    const comboEntries = products.some(product => product.main_category_slug === 'combos-bundles')
+      ? [urlEntry('/shop?main_category=combos-bundles', 'weekly', '0.7')] : [];
 
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...staticEntries, ...categoryEntries, ...productEntries].join('')}</urlset>`;
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...staticEntries, ...categoryEntries, ...roomEntries, ...comboEntries, ...productEntries].join('')}</urlset>`;
     response.setHeader('Content-Type', 'application/xml; charset=utf-8');
     response.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
     response.status(200).send(sitemap);

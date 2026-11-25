@@ -91,6 +91,16 @@ export const Footer = () => {
                 </li>
               ))}
             </ul>
+            <nav aria-label="Plant collections" className="mt-6">
+              <h4 className="mb-3 text-base font-serif font-medium">Explore plants</h4>
+              <ul className="space-y-2 text-sm text-white/70">
+                <li><Link to="/shop?category=air-purifying-plants" className="hover:text-accent-gold">Air-Purifying Plants</Link></li>
+                <li><Link to="/shop?category=best-sellers" className="hover:text-accent-gold">Best-Selling Plants</Link></li>
+                <li><Link to="/shop?category=exotic-beauties" className="hover:text-accent-gold">Exotic Plants</Link></li>
+                <li><Link to="/shop?main_category=combos-bundles" className="hover:text-accent-gold">Plant Gift Combos</Link></li>
+                <li><Link to="/blog/2" className="hover:text-accent-gold">Indoor Plant Care Guide</Link></li>
+              </ul>
+            </nav>
           </div>
 
           {/* Contact */}

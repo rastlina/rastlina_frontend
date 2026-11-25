@@ -41,7 +41,7 @@ try {
     const metadata = renderMetadata(path);
     let shell = template.replace(/<title[^>]*>[^<]*<\/title>/, metadata.title.toString())
       .replace(/<meta name="robots"[^>]*>/, '')
-      .replace('</head>', `${metadata.meta.toString()}${metadata.link.toString()}</head>`);
+      .replace('</head>', `${metadata.meta.toString()}${metadata.link.toString()}${metadata.script.toString()}</head>`);
     const content = renderPublicContent(path);
     // Shop is rendered dynamically with its live catalogue. Every other public
     // metadata route must include its actual page body before JavaScript runs.

@@ -1,4 +1,4 @@
-import { collectionSeo } from '../lib/collectionSeo.js';
+import { collectionSeo, roomCollection } from '../lib/collectionSeo.js';
 import { normalizeProductName } from '../utils/productName.js';
 import { escapeHtml, pageHtml } from './pageHtml.js';
 import { SITE_URL } from '../lib/seoUrls.js';
@@ -13,9 +13,9 @@ export function collectionHeading(params: URLSearchParams, categories: Collectio
   if (params.get('is_new_arrival')) return 'New Arrivals';
   if (params.get('is_best_seller')) return 'Best-Selling Plants';
   if (params.get('category')) return categories.find(category => category.slug === params.get('category'))?.name || products[0]?.category_name || 'Plant Collection';
-  if (params.get('space')) return products[0] && 'space_tags' in products[0]
+  if (params.get('space')) return roomCollection(params.get('space')!)?.heading || (products[0] && 'space_tags' in products[0]
     ? (products[0].space_tags as Array<{ slug: string; name: string }>).find(tag => tag.slug === params.get('space'))?.name || params.get('space')!
-    : params.get('space')!;
+    : params.get('space')!);
   if (params.get('size')) return `${params.get('size')} Products`;
   if (params.get('main_category') === 'plants') return 'All Indoor Plants';
   if (params.get('main_category')) return categories.find(category => category.main_category_slug === params.get('main_category'))?.main_category_name || products[0]?.main_category_name || 'Plant Collection';

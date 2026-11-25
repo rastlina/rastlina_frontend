@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { applyProductEditorial } from '../src/data/productEditorial.js';
 import { articlePageHtml, pageHtml, productPageHtml, type Article } from '../src/server/pageHtml.js';
 import type { ApiProductDetail } from '../src/pages/ProductDetail';
+import { replacementSlug } from '../src/lib/productRedirects.js';
 
 type RequestLike = { url?: string; query?: Record<string, string | string[] | undefined> };
 type ResponseLike = { setHeader(name: string, value: string): void; status(code: number): ResponseLike; send(body: string): void };
@@ -26,6 +27,13 @@ export default async function handler(request: RequestLike, response: ResponseLi
   try {
     if (typeof slug !== 'string' || !slug || slug.length > 200 || /[/?#\\]/.test(slug) || [...slug].some(character => character.codePointAt(0)! < 32)) return await missing();
     if (kind === 'product') {
+      const replacement = replacementSlug(slug);
+      if (replacement) {
+        response.setHeader('Location', `https://www.rastlina.com/product/${encodeURIComponent(replacement)}`);
+        response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600');
+        response.status(308).send('This product has moved.');
+        return;
+      }
       // Fetch current public product data on request; prices and stock are not frozen at build time.
       const apiResponse = await fetch(`https://api.rastlina.com/api/store/products/${encodeURIComponent(slug)}/`, { signal: AbortSignal.timeout(10000) });
       if (apiResponse.status === 404) return await missing();

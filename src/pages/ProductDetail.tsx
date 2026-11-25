@@ -441,6 +441,12 @@ const ProductDetail = () => {
               </div>
             )}
             <ProductTabs product={product} compact showDescription={false} />
+            {product.description && (
+              <details className="lg:hidden rounded-xl border border-[#DEE5DA] bg-[#FAFAF8] px-4 py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-[#1A3831]">About this {product.main_category_slug === 'combos-bundles' ? 'plant set' : 'plant'}</summary>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-700">{product.description}</p>
+              </details>
+            )}
           </div>
         </div>
       </section>

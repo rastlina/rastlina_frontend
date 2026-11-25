@@ -1,8 +1,9 @@
 import { useLocation } from 'react-router-dom';
 import { Seo } from './Seo';
+import { returnPolicySchema, shippingPolicySchema } from '../../lib/merchantPolicySeo';
 
 // eslint-disable-next-line react-refresh/only-export-components -- Shared metadata is also read by the prerender build.
-export const publicPages: Record<string, { title: string; description: string }> = {
+export const publicPages: Record<string, { title: string; description: string; schema?: Record<string, unknown> }> = {
   '/about': {
     title: 'About Rastlina Nature Hub Private Limited | Rastlina',
     description: 'Meet Rastlina Nature Hub Private Limited, a Hyderabad company offering living plant gifts with a self-watering pot and soil mix.',
@@ -21,11 +22,13 @@ export const publicPages: Record<string, { title: string; description: string }>
   },
   '/shipping-policy': {
     title: 'Shipping Policy | Rastlina',
-    description: 'Review delivery and shipping information for Rastlina indoor plant orders.',
+    description: 'See Rastlina plant delivery charges, free shipping on orders of ₹499 or more, and estimated delivery times across India.',
+    schema: shippingPolicySchema,
   },
   '/returns-refund-policy': {
     title: 'Returns & Refund Policy | Rastlina',
     description: 'Review Rastlina’s returns and refund policy for indoor plant orders.',
+    schema: returnPolicySchema,
   },
   '/replacement-policy': {
     title: 'Replacement Policy | Rastlina',

@@ -70,6 +70,14 @@ it('excludes search and utility facets without hiding their product links', asyn
   expect(collectionSeo('/shop?category=exotic-beauties&max_price=500', 'Exotic Plants').noIndex).toBe(true);
 });
 
+it('indexes curated room collections, but not nested faceted searches or the near-duplicate home collection', () => {
+  expect(collectionSeo('/shop?space=bedroom', 'Bedroom').noIndex).toBe(false);
+  expect(collectionSeo('/shop?space=office', 'Office').title).toContain('Indoor Plants for the Office');
+  expect(collectionSeo('/shop?space=living-room&color=ivory', 'Living Room').noIndex).toBe(true);
+  expect(collectionSeo('/shop?space=bedroom&category=syngonium', 'Bedroom').noIndex).toBe(true);
+  expect(collectionSeo('/shop?space=home', 'Home').noIndex).toBe(true);
+});
+
 it('returns genuine 404 for unknown categories and noindex for empty valid collections', async () => {
   vi.mocked(loadCatalogue).mockResolvedValue({ data: [], remaining: 60, source: 'shared', age: 0 });
   const missing = responseFixture();

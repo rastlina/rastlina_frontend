@@ -69,3 +69,16 @@ it('includes each populated canonical category once, without utility facets', as
   expect(result.body).not.toContain('category=%3Cbad%3E');
   expect(result.body).not.toContain('ordering=');
 });
+
+it('adds populated room collections and the plant combo landing page without duplicating the home catalogue', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [
+    { slug: 'first', main_category_slug: 'combos-bundles', space_tags: [{ slug: 'home' }, { slug: 'bedroom' }, { slug: 'office' }] },
+  ] }));
+  const { result, response } = responseFixture();
+  await handler(null, response);
+  expect(result.body).toContain('/shop?space=bedroom</loc>');
+  expect(result.body).toContain('/shop?space=office</loc>');
+  expect(result.body).toContain('/shop?main_category=combos-bundles</loc>');
+  expect(result.body).not.toContain('/shop?space=home</loc>');
+  expect(result.body).not.toContain('/shop?space=living-room</loc>');
+});
