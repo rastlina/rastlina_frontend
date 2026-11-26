@@ -99,6 +99,8 @@ export const Footer = () => {
                 <li><Link to="/shop?category=exotic-beauties" className="hover:text-accent-gold">Exotic Plants</Link></li>
                 <li><Link to="/shop?main_category=combos-bundles" className="hover:text-accent-gold">Plant Gift Combos</Link></li>
                 <li><Link to="/blog/2" className="hover:text-accent-gold">Indoor Plant Care Guide</Link></li>
+                <li><Link to="/blog/4" className="hover:text-accent-gold">Plants for Beginners</Link></li>
+                <li><Link to="/blog/5" className="hover:text-accent-gold">Self-Watering Pots Guide</Link></li>
               </ul>
             </nav>
           </div>

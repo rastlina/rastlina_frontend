@@ -36,7 +36,7 @@ it('provides canonical, title and description metadata for every public static s
 });
 
 it('preserves article publication dates using explicit ISO dates', () => {
-  expect(blogs.map(blog => blog.publishedDate)).toEqual(['2025-10-12', '2025-09-28', '2025-09-15']);
+  expect(blogs.map(blog => blog.publishedDate)).toEqual(['2025-10-12', '2025-09-28', '2025-09-15', '2026-11-26', '2026-11-26']);
 });
 
 it('excludes secondary video views while retaining crawlable product links', () => {

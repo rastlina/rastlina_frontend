@@ -1,6 +1,8 @@
 import type { ApiProductDetail, ProductVariant, Review } from '../pages/ProductDetail';
 import { SITE_URL } from './seoUrls.js';
 import { returnPolicyId, shippingPolicyId } from './merchantPolicySeo.js';
+import { productPhoto, productPhotos, publicCatalogueImage } from './productImages.js';
+import { productLocations } from './productLocations.js';
 
 export function defaultProductVariant(product: ApiProductDetail) {
   return product.variants.find(variant => variant.in_stock) || product.variants[0] || null;
@@ -29,14 +31,14 @@ export function productSeo(product: ApiProductDetail, variant: ProductVariant | 
   const price = Number(variant?.final_price ?? product.price);
   const inStock = variant ? variant.in_stock : product.in_stock;
   const description = productMetaDescription(product);
-  const images = product.images.map(image => new URL(image.image, SITE_URL).toString());
-  const primaryImage = product.images.find(image => image.is_primary)?.image || product.images[0]?.image;
+  const images = productPhotos(product.images).map(image => publicCatalogueImage(image.image)).filter(Boolean);
+  const primaryImage = productPhoto(product.images)?.image;
   const reviews = publicProductReviews(product);
   const title = `Buy ${product.name} Online in India | Rastlina`;
   const schema = {
     '@context': 'https://schema.org', '@type': 'Product',
     '@id': `${SITE_URL}${path}#product`, name: product.name, sku: product.sku,
-    description: product.description, image: images,
+    description: [product.description, productLocations(product)].filter(Boolean).join('\n'), image: images,
     brand: { '@type': 'Brand', name: 'Rastlina' },
     ...(Number.isFinite(price) && price >= 0 ? { offers: {
       '@type': 'Offer', url: `${SITE_URL}${path}`, priceCurrency: 'INR', price,

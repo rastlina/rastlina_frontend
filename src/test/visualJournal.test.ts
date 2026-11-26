@@ -32,3 +32,14 @@ for (const id of [2, 3]) {
     expect(doc.querySelector('.journal-next')?.getAttribute('href')).toBe(`/blog/${id === 2 ? 3 : 2}`);
   });
 }
+
+for (const id of [4, 5]) {
+  it(`serves new plant guide ${id} with crawlable catalogue links`, () => {
+    const article = blogs.find(blog => blog.id === id)!;
+    const doc = new DOMParser().parseFromString(articlePageHtml(shell, article), 'text/html');
+    expect(doc.querySelector('h1')?.textContent).toBe(article.title);
+    expect(doc.querySelectorAll('a[href^="/product/"]').length).toBeGreaterThanOrEqual(4);
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://www.rastlina.com/blog/${id}`);
+    expect(doc.querySelector('.journal-cover img')?.getAttribute('alt')).toBeTruthy();
+  });
+}

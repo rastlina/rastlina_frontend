@@ -1,5 +1,6 @@
 import { vastuGuideContent } from './vastuGuide';
 import { arrivalCareContent, deliveryGuideContent } from './visualJournal';
+import { beginnerGuide, selfWateringGuide } from './plantGuides';
 
 export const blogs = [
   {
@@ -28,5 +29,19 @@ export const blogs = [
     imageAlt: 'A healthy plant protected in a delivery carton with its original Rastlina pot',
     date: 'Updated Oct 25, 2026', publishedDate: '2025-09-15', modifiedDate: '2026-10-25', tag: 'Delivery & Gifting',
     content: deliveryGuideContent,
+  },
+  {
+    id: 4,
+    title: '5 Easy Indoor Plants for Beginners in India',
+    excerpt: 'Find five easy-to-care-for indoor plants for Indian homes, with advice on light, watering and choosing your first Rastlina plant.',
+    image: '/optimized/journal-money-plant.webp', imageAlt: 'Rastlina money plant with patterned green leaves in a self-watering pot',
+    date: 'Nov 26, 2026', publishedDate: '2026-11-26', tag: 'Plant Guides', content: beginnerGuide,
+  },
+  {
+    id: 5,
+    title: 'How Self-Watering Pots Work: A Complete Indoor Plant Care Guide',
+    excerpt: 'Understand Rastlina’s self-watering planter, how the reservoir supplies moisture, when to water and how to avoid waterlogged soil.',
+    image: '/optimized/journal-arrival-moisture.webp', imageAlt: 'Checking soil moisture in a Rastlina self-watering plant pot',
+    date: 'Nov 26, 2026', publishedDate: '2026-11-26', tag: 'Self-Watering Pots', content: selfWateringGuide,
   },
 ];

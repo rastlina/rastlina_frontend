@@ -2,6 +2,8 @@ import type { ApiProductDetail } from '../pages/ProductDetail';
 import { applyProductEditorial } from '../data/productEditorial.js';
 import { defaultProductVariant, productSeo } from '../lib/productSeo.js';
 import { SITE_URL } from '../lib/seoUrls.js';
+import { productPhoto, productPhotos, publicCatalogueImage } from '../lib/productImages.js';
+import { productLocations } from '../lib/productLocations.js';
 
 // XML 1.0 cannot contain these control characters from otherwise valid API text.
 // eslint-disable-next-line no-control-regex
@@ -22,14 +24,15 @@ export function merchantFeed(products: ApiProductDetail[]) {
     const id = product.sku?.trim() || (Number.isInteger(product.id) ? `rastlina-${product.id}` : '');
     if (!id || id.length > 50 || seen.has(id) || !product.name?.trim() || !product.slug || /[/?#\\]/.test(product.slug) || !Number.isFinite(metadata.price) || metadata.price <= 0) throw new Error('Invalid merchant identity or price');
     seen.add(id);
-    const primary = product.images.find(image => image.is_primary) || product.images[0];
-    const image = primary && new URL(primary.image);
-    if (!image || image.protocol !== 'https:' || !['api.rastlina.com', 'www.rastlina.com', 'rastlina.com'].includes(image.hostname)) throw new Error('Invalid merchant image');
+    const primary = productPhoto(product.images);
+    const image = primary && publicCatalogueImage(primary.image);
+    if (!image) throw new Error('Invalid merchant image');
+    const additionalImages = productPhotos(product.images).map(photo => publicCatalogueImage(photo.image)).filter((url): url is string => !!url && url !== image).slice(0, 10);
     const title = Array.from(clean(product.name)).slice(0, 150).join('');
-    const description = Array.from(clean(product.description || `${product.name}. A live plant set supplied with a self-watering pot and soil mix. Follow the individual plant care guide.`)).slice(0, 5000).join('');
+    const description = Array.from(clean([product.description || `${product.name}. A live plant set supplied with a self-watering pot and soil mix. Follow the individual plant care guide.`, productLocations(product)].filter(Boolean).join(' '))).slice(0, 5000).join('');
     // The owner confirmed these plant sets have internal SKUs only, with no
     // registered retail barcodes or manufacturer part numbers. Never invent them.
-    return `<item>${tag('id', id)}${structured('structured_title', title)}${structured('structured_description', description)}${tag('link', `${SITE_URL}${metadata.path}`)}${tag('image_link', image.href)}${tag('price', `${metadata.price.toFixed(2)} INR`)}${tag('availability', metadata.inStock ? 'in_stock' : 'out_of_stock')}${tag('condition', 'new')}${tag('brand', 'Rastlina')}${tag('identifier_exists', 'no')}${tag('product_type', `Plants > ${product.category_name || 'Plant sets'}`)}${variant?.size_name ? tag('size', variant.size_name) : ''}${variant?.color_name ? tag('color', variant.color_name) : ''}</item>`;
+    return `<item>${tag('id', id)}${structured('structured_title', title)}${structured('structured_description', description)}${tag('link', `${SITE_URL}${metadata.path}`)}${tag('image_link', image)}${additionalImages.map(url => tag('additional_image_link', url)).join('')}${tag('price', `${metadata.price.toFixed(2)} INR`)}${tag('availability', metadata.inStock ? 'in_stock' : 'out_of_stock')}${tag('condition', 'new')}${tag('brand', 'Rastlina')}${tag('identifier_exists', 'no')}${tag('product_type', `Plants > ${product.category_name || 'Plant sets'}`)}${variant?.size_name ? tag('size', variant.size_name) : ''}${variant?.color_name ? tag('color', variant.color_name) : ''}</item>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Rastlina plant catalogue</title><link>${SITE_URL}/</link><description>Current plant sets from Rastlina Nature Hub Private Limited.</description>${items.join('')}</channel></rss>`;
 }

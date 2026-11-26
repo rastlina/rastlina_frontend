@@ -18,6 +18,7 @@ import { Seo, SITE_URL_BASE } from '@/components/seo/Seo';
 import { applyProductEditorial } from '@/data/productEditorial';
 import { productSeo } from '@/lib/productSeo';
 import { serverProduct } from '@/lib/serverProduct';
+import { productLocations } from '@/lib/productLocations';
 
 // ─── Types matching the backend serializer exactly ────────────────────────────
 
@@ -98,6 +99,7 @@ export interface ApiProductDetail {
   category_name: string;
   category_slug: string;
   main_category_slug: string;
+  space_tags?: Array<{ slug: string; name: string }>;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -441,6 +443,7 @@ const ProductDetail = () => {
               </div>
             )}
             <ProductTabs product={product} compact showDescription={false} />
+            {productLocations(product) && <p className="text-xs text-[#405447] leading-relaxed">{productLocations(product)}</p>}
             {product.description && (
               <details className="lg:hidden rounded-xl border border-[#DEE5DA] bg-[#FAFAF8] px-4 py-3">
                 <summary className="cursor-pointer text-sm font-semibold text-[#1A3831]">About this {product.main_category_slug === 'combos-bundles' ? 'plant set' : 'plant'}</summary>

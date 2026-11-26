@@ -43,6 +43,19 @@ it('does not advertise stock when every variant is unavailable', () => {
   expect(merchantFeed([input])).toContain('<g:price>149.00 INR</g:price>');
 });
 
+it('adds real catalogue placement tags and chooses clean plant photographs instead of care artwork', () => {
+  const input = { ...product(), space_tags: [{ slug: 'bedroom', name: 'Bedroom' }, { slug: 'office', name: 'Office' }], images: [
+    { image: 'https://api.rastlina.com/media/03-care-benefits.webp', is_primary: true },
+    { image: 'https://api.rastlina.com/media/01-lifestyle-hero.webp', is_primary: false },
+    { image: 'https://api.rastlina.com/media/02-top-view.webp', is_primary: false },
+  ] } as ApiProductDetail;
+  const xml = merchantFeed([input]);
+  expect(xml).toContain('Suggested placement: bedroom, office or workspace.');
+  expect(xml).toContain('<g:image_link>https://api.rastlina.com/media/01-lifestyle-hero.webp</g:image_link>');
+  expect(xml).toContain('<g:additional_image_link>https://api.rastlina.com/media/02-top-view.webp</g:additional_image_link>');
+  expect(xml).not.toContain('03-care-benefits.webp');
+});
+
 it('refuses empty, duplicate or incomplete products rather than publishing a misleading feed', () => {
   for (const input of [[], [product(), product()], [{...product(), variants: undefined}], [{...product(), images: []}], [{...product(), variants: [], price: '0'}]]) {
     expect(() => merchantFeed(input as ApiProductDetail[])).toThrow();

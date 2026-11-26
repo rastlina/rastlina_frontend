@@ -82,3 +82,17 @@ it('adds populated room collections and the plant combo landing page without dup
   expect(result.body).not.toContain('/shop?space=home</loc>');
   expect(result.body).not.toContain('/shop?space=living-room</loc>');
 });
+
+it('includes product photo URLs in the image sitemap namespace and the new care guides', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [
+    { slug: 'first', images: [{ image: 'https://api.rastlina.com/media/01-lifestyle-hero.webp' }, { image: 'https://api.rastlina.com/media/02-top-view.webp' }, {image:'https://api.rastlina.com/media/03-care-benefits.webp'}] },
+  ] }));
+  const { result, response } = responseFixture();
+  await handler(null, response);
+  expect(result.body).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+  expect(result.body).toContain('<image:loc>https://api.rastlina.com/media/01-lifestyle-hero.webp</image:loc>');
+  expect(result.body).toContain('<image:loc>https://api.rastlina.com/media/02-top-view.webp</image:loc>');
+  expect(result.body).not.toContain('03-care-benefits.webp');
+  expect(result.body).toContain('/blog/4</loc>');
+  expect(result.body).toContain('/blog/5</loc>');
+});

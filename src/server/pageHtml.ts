@@ -1,5 +1,7 @@
 import { canonicalUrl, schemaJson, SITE_URL } from '../lib/seoUrls.js';
 import { productSeo, publicProductReviews } from '../lib/productSeo.js';
+import { productPhoto, productImageAlt } from '../lib/productImages.js';
+import { productLocations } from '../lib/productLocations.js';
 import type { ApiProductDetail } from '../pages/ProductDetail';
 import { vastuArticleMarkup } from '../lib/vastuArticleMarkup.js';
 import { visualArticleMarkup } from '../lib/visualArticleMarkup.js';
@@ -48,10 +50,10 @@ export function productPageHtml(template: string, product: ApiProductDetail) {
   const reviews = publicProductReviews(product);
   const reviewMarkup = reviews.length ? `<section><h2>Customer reviews</h2>${reviews.map(review => `<article><p><strong>${escapeHtml(review.user_name)}</strong> — ${escapeHtml(review.rating)}/5</p>${review.title ? `<h3>${escapeHtml(review.title)}</h3>` : ''}<p>${escapeHtml(review.comment)}</p></article>`).join('')}</section>` : '';
   const body = `<main class="seo-preview"><nav aria-label="Breadcrumb"><a href="/">Rastlina</a><a href="/shop">Shop plants</a>${category}</nav>
-<div class="product-layout"><div>${metadata.image ? `<img src="${escapeHtml(metadata.image)}" alt="${escapeHtml(product.name)}" width="600" height="600" fetchpriority="high"/>` : ''}</div>
+<div class="product-layout"><div>${metadata.image ? `<img src="${escapeHtml(metadata.image)}" alt="${escapeHtml(productImageAlt(product.name, productPhoto(product.images)))}" width="600" height="600" fetchpriority="high"/>` : ''}</div>
 <div><h1>${escapeHtml(product.name)}</h1><p class="price">₹${escapeHtml(metadata.price.toFixed(2))}</p><p>${metadata.inStock ? 'In stock' : 'Out of stock'}</p>
 ${product.review_count > 0 ? `<p>${escapeHtml(product.average_rating)}/5 from ${escapeHtml(product.review_count)} reviews</p>` : ''}${paragraphs}
-<h2>What is included</h2><ul>${included}</ul><h2>Plant care</h2><p>${escapeHtml(product.sunlight)}. ${escapeHtml(product.watering)}</p><ul>${care}</ul>
+<h2>What is included</h2><ul>${included}</ul><h2>Plant care</h2><p>${escapeHtml(product.sunlight)}. ${escapeHtml(product.watering)}</p><ul>${care}</ul>${productLocations(product) ? `<p>${escapeHtml(productLocations(product))}</p>` : ''}
 <p><a href="/blog/2">How to care for your plant after delivery</a> · <a href="/shipping-policy">Shipping policy</a> · <a href="/returns-refund-policy">Returns and replacements</a></p>
 <noscript><p>Enable JavaScript to select a size and complete checkout.</p></noscript></div></div>${reviewMarkup}</main>`;
   const html = pageHtml(template, { ...metadata, type: 'product' }, body);

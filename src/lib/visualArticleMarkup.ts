@@ -8,6 +8,12 @@ const escape = (value: string) => value.replace(/[&<>"']/g, character => ({
 
 // Identical article structure in the initial server HTML and the interactive app.
 export function visualArticleMarkup(article: VisualArticle) {
+  if (article.id > 3) {
+    const updated = article.modifiedDate || article.publishedDate;
+    const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(new Date(updated));
+    const other = article.id === 4 ? 5 : 4;
+    return `<main class="visual-journal journal-care"><header class="journal-hero"><div class="journal-container"><nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#journal">The journal</a></nav><div class="journal-hero-grid"><div class="journal-hero-copy"><p class="journal-kicker">THE RASTLINA JOURNAL / PLANT GUIDES</p><h1>${escape(article.title)}</h1><p class="journal-deck">${escape(article.excerpt)}</p><p class="journal-meta">By Rastlina · <time datetime="${escape(updated)}">${escape(date)}</time></p><a class="journal-button" href="#guide">Read the guide ↓</a></div><figure class="journal-cover"><img src="${escape(article.image)}" alt="${escape(article.imageAlt || article.title)}" width="1050" height="700" fetchpriority="high" decoding="async"/></figure></div></div></header><nav class="journal-nav" aria-label="In this guide"><div class="journal-container"><span>IN THIS GUIDE</span><a href="#guide">The guide</a><a href="#tips">Care tips</a><a href="#questions">Questions</a></div></nav><article class="journal-container journal-body">${article.content}<p><a class="journal-text-link" href="/blog/${other}">Read our ${other === 5 ? 'self-watering pot' : 'beginner indoor plant'} guide ↗</a> · <a class="journal-text-link" href="/shop">Shop plants ↗</a></p></article></main>`;
+  }
   const care = article.id === 2;
   const sections = care ? [['first-day', 'The first day'], ['water-light', 'Water & light'], ['first-weeks', 'First two weeks'], ['your-plant', 'Your plant'], ['questions', 'Questions']] : [['journey', 'The journey'], ['delivery', 'Delivery timing'], ['gifting', 'Plant gifts'], ['questions', 'Questions']];
   const updated = article.modifiedDate || article.publishedDate;

@@ -10,6 +10,7 @@ import {
   Share2,
 } from 'lucide-react';
 import type { ProductImage } from '@/pages/ProductDetail';
+import { productImageAlt } from '@/lib/productImages';
 
 interface ImageGalleryProps {
   images: ProductImage[];
@@ -136,7 +137,7 @@ export const ImageGallery = ({
                   <img
                     src={img.image}
                   loading="lazy" decoding="async"
-                    alt={img.alt_text || `${productName} ${idx + 1}`}
+                    alt={productImageAlt(productName, img, idx)}
                     className="w-full h-full object-cover"
                   />
                 </button>
@@ -155,7 +156,7 @@ export const ImageGallery = ({
                   key={images[activeIndex]?.id}
                   src={images[activeIndex]?.image}
                 fetchPriority="high" decoding="async"
-                  alt={images[activeIndex]?.alt_text || productName}
+                  alt={productImageAlt(productName, images[activeIndex], activeIndex)}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -233,7 +234,7 @@ className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm rounded-full p-2 s
                 key={images[activeIndex]?.id}
                 src={images[activeIndex]?.image}
                 fetchPriority="high" decoding="async"
-                alt={images[activeIndex]?.alt_text || productName}
+                alt={productImageAlt(productName, images[activeIndex], activeIndex)}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -314,7 +315,7 @@ className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm rounded-full p-2 s
             <motion.img
               key={lightboxIndex}
               src={images[lightboxIndex]?.image}
-              alt={productName}
+              alt={productImageAlt(productName, images[lightboxIndex], lightboxIndex)}
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}

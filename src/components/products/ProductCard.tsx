@@ -4,6 +4,7 @@ import { Star } from 'lucide-react';
 import { formatPrice } from '@/utils/variantHelpers';
 import { normalizeProductName } from '@/utils/productName';
 import HomeAddToCart from './HomeAddToCart';
+import { productPhoto } from '@/lib/productImages';
 
 export interface ApiProduct {
   id: number;
@@ -45,10 +46,7 @@ export const ProductCard = ({ product: sourceProduct, priority = false, quickAdd
   const availableColors = product.available_colors ?? [];
 
   // Primary image
-  const primaryImages = product.images.filter((img) => img.is_primary);
-
-  const displayImage =
-    primaryImages[0] || product.images[0];
+  const displayImage = productPhoto(product.images);
 
   const price = Number(product.price);
   const originalPrice = product.original_price

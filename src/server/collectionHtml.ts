@@ -2,6 +2,7 @@ import { collectionSeo, roomCollection } from '../lib/collectionSeo.js';
 import { normalizeProductName } from '../utils/productName.js';
 import { escapeHtml, pageHtml } from './pageHtml.js';
 import { SITE_URL } from '../lib/seoUrls.js';
+import { productPhoto } from '../lib/productImages.js';
 
 export type CollectionCategory = { name: string; slug: string; main_category_name?: string; main_category_slug?: string; product_count?: number };
 export type CollectionProduct = { name: string; slug: string; price: string | number; in_stock?: boolean;
@@ -29,7 +30,7 @@ export function collectionPageHtml(template: string, path: string, params: URLSe
     const price = Number(product.price);
     if (!product.name || !product.slug || !Number.isFinite(price) || price < 0 || !Array.isArray(product.images)) throw new Error('Incomplete collection product');
     const name = normalizeProductName(product.name);
-    const image = (product.images.find(image => image.is_primary) || product.images[0])?.image;
+    const image = productPhoto(product.images)?.image;
     const imageUrl = image ? new URL(image, SITE_URL) : null;
     return `<li><a href="/product/${escapeHtml(encodeURIComponent(product.slug))}">${imageUrl?.protocol === 'https:' ? `<img src="${escapeHtml(imageUrl.href)}" alt="${escapeHtml(name)}" width="480" height="480" loading="${index < 2 ? 'eager' : 'lazy'}"/>` : ''}<h2>${escapeHtml(name)}</h2></a><p>₹${escapeHtml(price.toFixed(2))}${product.in_stock === false ? ' — Out of stock' : ''}</p></li>`;
   }).join('');
