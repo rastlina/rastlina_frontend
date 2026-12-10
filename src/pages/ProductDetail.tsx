@@ -18,7 +18,7 @@ import { Seo, SITE_URL_BASE } from '@/components/seo/Seo';
 import { applyProductEditorial } from '@/data/productEditorial';
 import { productSeo } from '@/lib/productSeo';
 import { serverProduct } from '@/lib/serverProduct';
-import { productLocations } from '@/lib/productLocations';
+import { productLocations, productRoomLinks } from '@/lib/productLocations';
 
 // ─── Types matching the backend serializer exactly ────────────────────────────
 
@@ -444,6 +444,18 @@ const ProductDetail = () => {
             )}
             <ProductTabs product={product} compact showDescription={false} />
             {productLocations(product) && <p className="text-xs text-[#405447] leading-relaxed">{productLocations(product)}</p>}
+            {productRoomLinks(product).length > 0 && (
+              <nav aria-label="Plants by room" className="space-y-2 text-sm text-[#405447]">
+                <h2 className="font-semibold">Explore plants for your space</h2>
+                <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                  {productRoomLinks(product).map(link => <li key={link.href}><Link to={link.href} className="underline underline-offset-4 hover:text-[#667D00]">{link.label}</Link></li>)}
+                </ul>
+              </nav>
+            )}
+            <nav aria-label="Plant care guides" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-[#405447]">
+              <Link to="/blog/2" className="underline underline-offset-4 hover:text-[#667D00]">Plant care after delivery</Link>
+              <Link to="/blog/5" className="underline underline-offset-4 hover:text-[#667D00]">How self-watering pots work</Link>
+            </nav>
             {product.description && (
               <details className="lg:hidden rounded-xl border border-[#DEE5DA] bg-[#FAFAF8] px-4 py-3">
                 <summary className="cursor-pointer text-sm font-semibold text-[#1A3831]">About this {product.main_category_slug === 'combos-bundles' ? 'plant set' : 'plant'}</summary>

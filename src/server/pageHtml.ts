@@ -1,7 +1,7 @@
 import { canonicalUrl, schemaJson, SITE_URL } from '../lib/seoUrls.js';
 import { productSeo, publicProductReviews } from '../lib/productSeo.js';
 import { productPhoto, productImageAlt } from '../lib/productImages.js';
-import { productLocations } from '../lib/productLocations.js';
+import { productLocations, productRoomLinks } from '../lib/productLocations.js';
 import type { ApiProductDetail } from '../pages/ProductDetail';
 import { vastuArticleMarkup } from '../lib/vastuArticleMarkup.js';
 import { visualArticleMarkup } from '../lib/visualArticleMarkup.js';
@@ -48,13 +48,16 @@ export function productPageHtml(template: string, product: ApiProductDetail) {
   const included = product.what_you_get_list.map(text => `<li>${escapeHtml(text)}</li>`).join('');
   const category = product.category_slug && product.category_name ? `<a href="/shop?category=${escapeHtml(encodeURIComponent(product.category_slug))}">${escapeHtml(product.category_name)}</a>` : '';
   const reviews = publicProductReviews(product);
+  const rooms = productRoomLinks(product);
+  const roomLinks = rooms.length ? `<nav aria-label="Plants by room"><h2>Explore plants for your space</h2><ul>${rooms.map(link => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul></nav>` : '';
   const reviewMarkup = reviews.length ? `<section><h2>Customer reviews</h2>${reviews.map(review => `<article><p><strong>${escapeHtml(review.user_name)}</strong> — ${escapeHtml(review.rating)}/5</p>${review.title ? `<h3>${escapeHtml(review.title)}</h3>` : ''}<p>${escapeHtml(review.comment)}</p></article>`).join('')}</section>` : '';
   const body = `<main class="seo-preview"><nav aria-label="Breadcrumb"><a href="/">Rastlina</a><a href="/shop">Shop plants</a>${category}</nav>
 <div class="product-layout"><div>${metadata.image ? `<img src="${escapeHtml(metadata.image)}" alt="${escapeHtml(productImageAlt(product.name, productPhoto(product.images)))}" width="600" height="600" fetchpriority="high"/>` : ''}</div>
 <div><h1>${escapeHtml(product.name)}</h1><p class="price">₹${escapeHtml(metadata.price.toFixed(2))}</p><p>${metadata.inStock ? 'In stock' : 'Out of stock'}</p>
 ${product.review_count > 0 ? `<p>${escapeHtml(product.average_rating)}/5 from ${escapeHtml(product.review_count)} reviews</p>` : ''}${paragraphs}
 <h2>What is included</h2><ul>${included}</ul><h2>Plant care</h2><p>${escapeHtml(product.sunlight)}. ${escapeHtml(product.watering)}</p><ul>${care}</ul>${productLocations(product) ? `<p>${escapeHtml(productLocations(product))}</p>` : ''}
-<p><a href="/blog/2">How to care for your plant after delivery</a> · <a href="/shipping-policy">Shipping policy</a> · <a href="/returns-refund-policy">Returns and replacements</a></p>
+${roomLinks}<nav aria-label="Plant care guides"><a href="/blog/2">Plant care after delivery</a> · <a href="/blog/5">How self-watering pots work</a></nav>
+<p><a href="/shipping-policy">Shipping policy</a> · <a href="/returns-refund-policy">Returns and replacements</a></p>
 <noscript><p>Enable JavaScript to select a size and complete checkout.</p></noscript></div></div>${reviewMarkup}</main>`;
   const html = pageHtml(template, { ...metadata, type: 'product' }, body);
   return html.replace('</body>', `<script id="rastlina-product-data" type="application/json">${schemaJson({ product, generatedAt: Date.now() })}</script></body>`);

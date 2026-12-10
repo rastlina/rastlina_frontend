@@ -55,6 +55,20 @@ it('returns HTTP 404 and noindex for a nonexistent product', async () => {
   expect(result.body).toContain('Shop current plants');
 });
 
+it('links tagged room collections and care guides in the initial HTML without inventing utility landing pages', () => {
+  const input = { ...product(), space_tags: [
+    { slug: 'bedroom' }, { slug: 'office' }, { slug: 'bedroom' },
+    { slug: 'home' }, { slug: 'unknown' }, { slug: '__proto__' },
+  ] } as ApiProductDetail;
+  const document = new DOMParser().parseFromString(productPageHtml(shell, input), 'text/html');
+  const rooms = [...document.querySelectorAll('nav[aria-label="Plants by room"] a')];
+  expect(rooms.map(link => link.getAttribute('href'))).toEqual(['/shop?space=bedroom', '/shop?space=office']);
+  expect(rooms.map(link => link.textContent)).toEqual(['Indoor Plants for the Bedroom', 'Indoor Plants for the Office']);
+  expect(document.querySelector('nav[aria-label="Plant care guides"] a[href="/blog/5"]')).not.toBeNull();
+  const withoutTags = new DOMParser().parseFromString(productPageHtml(shell, product()), 'text/html');
+  expect(withoutTags.querySelector('nav[aria-label="Plants by room"]')).toBeNull();
+});
+
 it('permanently redirects the verified historical product URLs before fetching the catalogue', async () => {
   const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
   for (const [oldSlug, newSlug] of Object.entries(legacyProductSlugs)) {
